@@ -1,7 +1,11 @@
 // app/profile/page.tsx
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { GITHUB } from "@/lib/oauth";
+import styles from "./profile.module.css";
+
+export const instant = false; // allows blocking route
 
 interface GitHubUser {
     login: string;
@@ -12,6 +16,8 @@ interface GitHubUser {
 }
 
 export default async function ProfilePage() {
+    await connection();   // tells Next.js: this route is request-bound
+
     const cookieStore = await cookies();
     const sessionToken = cookieStore.get("session_token")?.value;
 
@@ -24,7 +30,6 @@ export default async function ProfilePage() {
             Authorization: `Bearer ${sessionToken}`,
             Accept: "application/vnd.github+json",
         },
-        // Disable caching so a refreshed page reflects the current session
         cache: "no-store",
     });
 
@@ -35,24 +40,31 @@ export default async function ProfilePage() {
     const user: GitHubUser = await userRes.json();
 
     return (
-        <main style={{ maxWidth: "600px", margin: "2rem auto", padding: "0 1rem" }}>
-            <h1>Your Profile</h1>
-            <img
-                src={user.avatar_url}
-                alt={`${user.login}'s avatar`}
-                width={120}
-                height={120}
-                style={{ borderRadius: "50%" }}
-            />
-            <p><strong>Username:</strong> {user.login}</p>
-            {user.name && <p><strong>Name:</strong> {user.name}</p>}
-            {user.email && <p><strong>Email:</strong> {user.email}</p>}
-            <p>
-                <a href={user.html_url} target="_blank" rel="noopener noreferrer">
-                    View on GitHub
+        <main className={styles.main}>
+            <div className={styles.card}>
+                <img
+                    src={user.avatar_url}
+                    alt={`${user.login}'s avatar`}
+                    className={styles.avatar}
+                />
+                <h1>{user.name || user.login}</h1>
+                <p><strong>Username:</strong> {user.login}</p>
+                {user.name && <p><strong>Name:</strong> {user.name}</p>}
+                {user.email && <p><strong>Email:</strong> {user.email}</p>}
+                <p>
+                    <a
+                        href={user.html_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.link}
+                    >
+                        View on GitHub
+                    </a>
+                </p>
+                <a href="/logout" className={styles.backButton}>
+                    Go back
                 </a>
-            </p>
-            <a href="/logout">Sign out</a>
+            </div>
         </main>
     );
 }
