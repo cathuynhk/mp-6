@@ -24,7 +24,7 @@
     border-radius: 50%;
     margin-bottom: 1rem;
     object-fit: cover;
-    max-width: 100%; /* responsive image technique */
+    max-width: 100%; /* responsive image */
 }
 
 .card h1 {

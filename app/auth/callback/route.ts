@@ -49,7 +49,7 @@ export async function GET(request: NextRequest) {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         sameSite: "lax",
-        maxAge: 3600,          // 1 hour; assignment does not require persistence
+        maxAge: 3600,          // 1 hour
         path: "/",
     });
 
